@@ -1,0 +1,158 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Mohit Lead Gen automation (no Zapier)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        LOG_LEVEL: INFO
+        LEADS_TABLE: !Ref LeadsTable
+        SECRETS_ARN: !Ref SecretsArn
+        GOOGLE_SHEET_ID: !Ref GoogleSheetId
+        GOOGLE_SHEET_NAME: !Ref GoogleSheetName
+        GOOGLE_CALENDAR_ID: !Ref GoogleCalendarId
+        CALENDLY_EVENT_TYPE: !Ref CalendlyEventType
+        BASE_URL: !Ref BaseUrl
+        TIMEZONE: !Ref Timezone
+
+Resources:
+  LeadsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-leads"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: leadId
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: nextFollowupAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: leadId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: status-nextFollowupAt-index
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: nextFollowupAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  MetaWebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/metaWebhook.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LeadsTable
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref SecretsArn
+      Events:
+        MetaWebhook:
+          Type: Api
+          Properties:
+            Path: /webhooks/meta
+            Method: POST
+
+  FormLeadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/formLead.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LeadsTable
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref SecretsArn
+      Events:
+        FormLead:
+          Type: Api
+          Properties:
+            Path: /webhooks/form
+            Method: POST
+
+  CalendlyWebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/calendlyWebhook.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LeadsTable
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref SecretsArn
+      Events:
+        CalendlyWebhook:
+          Type: Api
+          Properties:
+            Path: /webhooks/calendly
+            Method: POST
+
+  UnsubscribeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/unsubscribe.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LeadsTable
+      Events:
+        Unsubscribe:
+          Type: Api
+          Properties:
+            Path: /unsubscribe
+            Method: GET
+
+  FollowupSchedulerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/followupScheduler.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LeadsTable
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref SecretsArn
+      Events:
+        FollowupSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 hour)
+
+Parameters:
+  SecretsArn:
+    Type: String
+    Description: ARN of Secrets Manager secret holding API keys and tokens
+  GoogleSheetId:
+    Type: String
+    Description: ID of the Google Sheet
+  GoogleSheetName:
+    Type: String
+    Default: Home Insurance - Meta Leads Tracker
+    Description: Name of the worksheet tab
+  GoogleCalendarId:
+    Type: String
+    Default: ""
+    Description: Google Calendar ID for booked appointments
+  CalendlyEventType:
+    Type: String
+    Default: Home Insurance Quote Call
+    Description: Calendly event type name
+  BaseUrl:
+    Type: String
+    Description: Base URL for API Gateway (used in unsubscribe links)
+  Timezone:
+    Type: String
+    Default: America/Edmonton
+    Description: Local timezone for scheduling
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"
+  LeadsTableName:
+    Description: DynamoDB table name
+    Value: !Ref LeadsTable

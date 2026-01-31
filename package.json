@@ -1,0 +1,20 @@
+{
+  "name": "mohit-lead-gen-automation",
+  "version": "1.0.0",
+  "description": "Custom lead follow-up automation without Zapier",
+  "main": "src/handlers/metaWebhook.js",
+  "type": "commonjs",
+  "scripts": {
+    "lint": "node -e \"console.log('no lint configured')\"",
+    "test": "node -e \"console.log('no tests configured')\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.758.0",
+    "@aws-sdk/lib-dynamodb": "^3.758.0",
+    "@aws-sdk/client-secrets-manager": "^3.758.0",
+    "axios": "^1.6.7",
+    "googleapis": "^140.0.0",
+    "twilio": "^4.23.0",
+    "uuid": "^9.0.1"
+  }
+}

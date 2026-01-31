@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mango Insurance - Home Insurance Quote</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f8f4;
+        --card: #ffffff;
+        --text: #132018;
+        --muted: #5f6f62;
+        --primary: #7ac143;
+        --primary-dark: #5aa727;
+        --accent: #f4b21b;
+        --border: #e4eadf;
+        --success: #16a34a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .hero {
+        background: linear-gradient(135deg, #0f2c1a, #214b2b);
+        color: #fff;
+        padding: 48px 16px;
+      }
+      .hero-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 12px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(244, 178, 27, 0.18);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo img {
+        height: 46px;
+        width: auto;
+      }
+      .title {
+        font-size: 32px;
+        line-height: 1.2;
+        font-weight: 700;
+        margin: 0;
+      }
+      .subtitle {
+        margin: 0;
+        color: #e6f4ea;
+        font-size: 16px;
+      }
+      .hero-meta {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: #dff0e4;
+      }
+      .container {
+        max-width: 960px;
+        margin: -36px auto 48px;
+        padding: 0 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        display: grid;
+        gap: 20px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      @media (min-width: 720px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      input {
+        height: 44px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+      }
+      input:focus {
+        outline: 2px solid rgba(122, 193, 67, 0.3);
+        border-color: var(--primary);
+      }
+      .full {
+        grid-column: 1 / -1;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        background: var(--accent);
+        color: #1b2b16;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #e0a316;
+      }
+      .helper {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .trust {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .contact {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #f9fbf6;
+      }
+      .contact strong {
+        color: var(--text);
+      }
+      .thanks {
+        display: none;
+        text-align: center;
+        gap: 12px;
+        padding: 24px;
+        border-radius: 12px;
+        background: rgba(22, 163, 74, 0.08);
+        color: var(--text);
+      }
+      .thanks strong {
+        font-size: 18px;
+        color: var(--success);
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="logo">
+          <img src="public/Mangologo.png" alt="Mango Insurance logo" />
+        </div>
+        <span class="badge">Home Insurance Quote</span>
+        <h1 class="title">Modern, simple, and quick home insurance quotes</h1>
+        <p class="subtitle">Share your details and we will email your booking link for a short call.</p>
+        <div class="hero-meta">
+          <span>Call us: 1.888.822.2646</span>
+          <span>Email: policy@mangoinsurance.ca</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="container">
+      <div class="card">
+        <div id="thankYou" class="thanks">
+          <strong>Thanks! You are all set.</strong>
+          <div>We received your request and emailed your booking link.</div>
+        </div>
+
+        <form id="leadForm" method="post" action="https://YOUR_API_URL/webhooks/form">
+          <div class="grid">
+            <label>
+              Full name
+              <input type="text" name="fullName" placeholder="John Smith" required />
+            </label>
+            <label>
+              Email address
+              <input type="email" name="email" placeholder="john@example.com" required />
+            </label>
+            <label class="full">
+              Phone (optional)
+              <input type="text" name="phone" placeholder="+1 (403) 555-1234" />
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit">Send me the booking link</button>
+            <span class="helper">No spam. You can unsubscribe anytime.</span>
+          </div>
+
+          <div class="trust">
+            <div>Lowest price guarantee or price match on home insurance</div>
+            <div>Typical call length: 15-30 minutes</div>
+          </div>
+
+          <div class="contact">
+            <strong>Find us</strong>
+            <div>Calgary - 225 Manning Rd NE, Unit 203, Calgary, AB T2E 2P5</div>
+            <div>Mississauga - 2425 Matheson Blvd East, Unit 885, Mississauga, ON L4W 5K4</div>
+            <div>Edmonton - 5324 Calgary Trail NW, Unit 206, Edmonton, AB T6H 4J8</div>
+            <div>Hours: Mon-Fri 9:00AM-5:00PM | Sat-Sun 11:00AM-3:00PM</div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const form = document.getElementById("leadForm");
+      const thankYou = document.getElementById("thankYou");
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const body = new URLSearchParams(formData);
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body
+        });
+
+        if (response.ok) {
+          form.reset();
+          thankYou.style.display = "grid";
+          form.style.display = "none";
+        } else {
+          alert("Something went wrong. Please try again.");
+        }
+      });
+    </script>
+  </body>
+</html>
